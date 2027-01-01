@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.hanbok.workshop",
+      "sha256_cert_fingerprints": [
+        "F8:46:16:56:24:B5:7A:19:A6:5A:60:7E:CE:63:EB:98:70:4F:2C:E4:8E:B8:C2:CF:CF:A5:31:FA:02:48:61:9B"
+      ]
+    }
+  }
+]
