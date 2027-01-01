@@ -1,0 +1,28 @@
+name: 한복 공방 선물 칸 배포
+on:
+  push:
+    branches: [hanbok-release-0697cef4]
+    paths: ['.github/workflows/hanbok-gifts.yml']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: 공개 배포본 대조
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:sewing)" = c89909db7b2d933e7c076b266ecb370cda3af194
+          git rm -- sewing/game-019ffed97b6a.css sewing/game-ec30367af79a.js sewing/home/fair-main-9a92afa837e7.js sewing/home/journey/main-3a12a2270ae6.js sewing/home/main-56fcbb519fb6.js
+          export base='https://raw.githubusercontent.com/plusremon123-pixel/garden-2048-hanbok-preview/37f4442d107473b6be6d6d92dbefd59397c8b6d2'
+          printf '%s\n' sewing/bloom.html sewing/events.html sewing/fair.html sewing/game-3b2ba8e17ee0.js sewing/game-f7da04044d9f.css sewing/home/bloom.html sewing/home/fair-main-02d02b0e8bf2.js sewing/home/fair.html sewing/home/index.html sewing/home/journey/events.html sewing/home/journey/index.html sewing/home/journey/main-f6498ba61853.js sewing/home/main-903c81fab090.js sewing/home/market.html sewing/index.html sewing/market.html sewing/release.json | xargs -n1 -P6 bash -ec '
+            file="$1"
+            mkdir -p "$(dirname "$file")"
+            curl -fsS --retry 4 "$base/$file" -o "$file"
+          ' _
+          git add -- sewing
+          test "$(git write-tree --prefix=sewing/)" = c3566a04fd402109cb94fff1726821fc7f912b7b
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "선물 칸이 적용된 공개 배포본 검증"
+          git push origin "HEAD:refs/heads/hanbok-release-0697cef4"
