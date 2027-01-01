@@ -1,0 +1,32 @@
+name: 한복 공방 공개 빌드 가져오기
+on:
+  push:
+    branches: [hanbok-release-0697cef4]
+    paths: ['.github/workflows/hanbok-import.yml']
+permissions:
+  contents: write
+jobs:
+  copy-public-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: 검증된 공개 게임 폴더만 복사
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e sewing
+          release=b60dd821a9a2c725e851d67af61c9644480e0f07
+          mkdir "$RUNNER_TEMP/hanbok"
+          git -C "$RUNNER_TEMP/hanbok" init -q
+          git -C "$RUNNER_TEMP/hanbok" fetch --no-tags --depth=1 --filter=blob:none https://github.com/plusremon123-pixel/garden-2048-hanbok-preview.git "$release"
+          test "$(git -C "$RUNNER_TEMP/hanbok" rev-parse FETCH_HEAD:sewing)" = 1e24854a870c0c924f285bc10ac456c8fcd677ab
+          git -C "$RUNNER_TEMP/hanbok" remote add origin https://github.com/plusremon123-pixel/garden-2048-hanbok-preview.git
+          git -C "$RUNNER_TEMP/hanbok" config remote.origin.promisor true
+          git -C "$RUNNER_TEMP/hanbok" config remote.origin.partialclonefilter blob:none
+          git -C "$RUNNER_TEMP/hanbok" checkout FETCH_HEAD -- sewing
+          mv "$RUNNER_TEMP/hanbok/sewing" .
+          test "$(find sewing -type f | wc -l)" = 2416
+          git add -- sewing
+          test "$(git write-tree --prefix=sewing/)" = 1e24854a870c0c924f285bc10ac456c8fcd677ab
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "검증된 한복 공방 공개 실행 파일 2,416개 이관"
+          git push origin "HEAD:refs/heads/hanbok-release-0697cef4"
