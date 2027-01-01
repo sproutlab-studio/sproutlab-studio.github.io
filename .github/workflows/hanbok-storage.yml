@@ -1,0 +1,28 @@
+name: 한복 공방 임시 보관함 배포
+on:
+  push:
+    branches: [hanbok-release-0697cef4]
+    paths: ['.github/workflows/hanbok-storage.yml']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: 공개 배포본 대조
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:sewing)" = c3566a04fd402109cb94fff1726821fc7f912b7b
+          git rm -- sewing/game-3b2ba8e17ee0.js sewing/game-f7da04044d9f.css sewing/home/fair-main-02d02b0e8bf2.js sewing/home/journey/main-f6498ba61853.js sewing/home/main-903c81fab090.js
+          export base='https://raw.githubusercontent.com/plusremon123-pixel/garden-2048-hanbok-preview/155d5295efc05260ef924bf578862930669f3d30'
+          printf '%s\n' sewing/bloom.html sewing/events.html sewing/fair.html sewing/game-345a04828cbe.css sewing/game-de43de427d05.js sewing/home/bloom.html sewing/home/fair-main-9f6729b67523.js sewing/home/fair.html sewing/home/index.html sewing/home/journey/events.html sewing/home/journey/index.html sewing/home/journey/main-679d135988bc.js sewing/home/main-edb3ef878743.js sewing/home/market.html sewing/index.html sewing/market.html sewing/release.json | xargs -n1 -P6 bash -ec '
+            file="$1"
+            mkdir -p "$(dirname "$file")"
+            curl -fsS --retry 4 "$base/$file" -o "$file"
+          ' _
+          git add -- sewing
+          test "$(git write-tree --prefix=sewing/)" = 58c46dfcfc395366a1c9d35f28dea7d2ebef6e5b
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "임시 보관함과 작업판 우선 지급 빌드 확인"
+          git push origin "HEAD:refs/heads/hanbok-release-0697cef4"
