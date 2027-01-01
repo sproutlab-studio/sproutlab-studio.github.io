@@ -1,0 +1,28 @@
+name: 한복 공방 기기 내 기록 이전 적용
+on:
+  push:
+    branches: [hanbok-release-0697cef4]
+    paths: ['.github/workflows/hanbok-update.yml']
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: 공개 배포본 대조
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:sewing)" = 1e24854a870c0c924f285bc10ac456c8fcd677ab
+          git rm -- sewing/game-ab3a9c9b43a9.css sewing/home/fair-theme-8de084e87075.css sewing/home/home-78d92d3ad360.css sewing/home/journey/home-b04f4336598c.css sewing/home/journey/main-aa10044dd0c3.js sewing/home/main-667dba630377.js
+          export base='https://raw.githubusercontent.com/plusremon123-pixel/garden-2048-hanbok-preview/236599d3a1d2f7ebed82c51a02daf6c18cba882e'
+          printf '%s\n' sewing/bloom.html sewing/continue.html sewing/events.html sewing/fair.html sewing/festival/k1.png sewing/festival/k2.png sewing/festival/k3.png sewing/festival/k6.png sewing/festival/k7.png sewing/festival/n4.png sewing/festival/n5.png sewing/festival/n7.png sewing/festival/s2.png sewing/festival/s5.png sewing/festival/s7.png sewing/festival/s8.png sewing/festival/w6.png sewing/fonts/Jua-Regular.ttf sewing/game-019ffed97b6a.css sewing/home/bloom.html sewing/home/fair-theme-201da49bed2f.css sewing/home/fair.html sewing/home/home-862e540da804.css sewing/home/index.html sewing/home/journey/events.html sewing/home/journey/home-20ab3f3bbcf2.css sewing/home/journey/index.html sewing/home/journey/main-3a12a2270ae6.js sewing/home/main-56fcbb519fb6.js sewing/home/market.html sewing/index.html sewing/market.html sewing/release.json sewing/sewing-worker.js sewing/workshop/live/patch-1.png sewing/workshop/live/patch-10.png sewing/workshop/live/patch-12.png sewing/workshop/live/patch-15.png sewing/workshop/live/patch-18.png sewing/workshop/live/patch-2.png sewing/workshop/live/patch-7.png sewing/workshop/live/patch-9.png | xargs -n1 -P6 bash -ec '
+            file="$1"
+            mkdir -p "$(dirname "$file")"
+            curl -fsS --retry 4 "$base/$file" -o "$file"
+          ' _
+          git add -- sewing
+          test "$(git write-tree --prefix=sewing/)" = c89909db7b2d933e7c076b266ecb370cda3af194
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "플레이 기록 이전을 포함한 공개 배포본 반영"
+          git push origin "HEAD:refs/heads/hanbok-release-0697cef4"
